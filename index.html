@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViSNI: Video as an Interface</title>
+<meta name="description" content="A generated video plan guides a robot without retraining its policy.">
+<meta property="og:title" content="ViSNI: Video as an Interface">
+<meta property="og:description" content="A generated video plan guides a robot without retraining its policy.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/img/method.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body id="top">
+
+<div class="spectrum-bar" aria-hidden="true"></div>
+
+<nav class="site-nav" aria-label="Page sections">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top">
+      <span class="nav-brand-dot" aria-hidden="true"></span>
+      <span>ViSNI</span>
+    </a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#videos">Videos</a>
+    </div>
+  </div>
+  <div class="read-progress" id="readProgress" aria-hidden="true"></div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>ViSNI: Video as an Interface
+      <span class="sub">Steering Frozen World-Action Models with Video Foundation Models</span>
+    </h1>
+    <p class="authors">
+      <span>Shuohan Tao</span>
+      <span>Mingxuan Yan</span>
+      <span>Junge Zhang</span>
+      <span>Lu Gan</span>
+      <span>Jiachen Li<sup>*</sup></span>
+    </p>
+    <p class="affil">Georgia Institute of Technology &nbsp;&middot;&nbsp; <sup>*</sup>Corresponding author</p>
+    <div class="buttons">
+      <!-- Link to the paper when the arXiv ID is available. -->
+      <a class="btn pending" href="#" aria-disabled="true" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Paper</span>
+        <span class="btn-badge">arXiv soon</span>
+      </a>
+      <a class="btn primary" href="#videos">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6.5 4.5 19.5 12 6.5 19.5 6.5 4.5"/></svg>
+        <span>Videos</span>
+      </a>
+      <a class="btn" href="#results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Results</span>
+      </a>
+    </div>
+    <p class="tldr" id="overview"><strong>TL;DR</strong> Video<span> generated from one human demo</span> guides robots without retraining.</p>
+  </div>
+
+  <!-- Hero Real-Robot Showcase: representative rollouts across the three tasks -->
+  <div class="hero-showcase-wrap">
+    <article class="hero-reel" id="vid-real" data-video-group data-real-switcher aria-label="Real-robot demonstrations">
+      <div class="hero-reel-head">
+        <div class="hero-reel-titleblock">
+          <span class="suite-pill real">Franka FR3</span>
+          <h2 class="hero-reel-task" data-real-title aria-live="polite">Stack the open box on the other box</h2>
+        </div>
+        <div class="seg-tabs" role="tablist" aria-label="Select task">
+          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-real-task="pen">Pen in box</button>
+          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-real-task="cup">Cup in box</button>
+          <button type="button" class="seg-tab" role="tab" aria-selected="true" data-real-task="stack">Stack boxes</button>
+        </div>
+        <div class="showcase-controls">
+          <button type="button" class="ctrl-btn" data-group-restart title="Restart all clips in this row together">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Restart</span>
+          </button>
+          <button type="button" class="ctrl-btn" data-group-toggle aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Pause</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-reel-grid">
+        <div class="reel-group is-interface">
+          <div class="reel-group-head">
+            <span class="reel-group-label"><i class="rg-dot a" aria-hidden="true"></i>Planning</span>
+          </div>
+          <div class="clips demo-flow ratio-4x3">
+            <figure class="clip" data-real-slot="human">
+              <div class="clip-media contain">
+                <video src="assets/video/real/stack_human.mp4" poster="assets/video/real/stack_human.jpg" muted loop playsinline autoplay preload="auto"></video>
+                <button type="button" class="v-expand" aria-label="Expand human demo" data-lightbox-video="assets/video/real/stack_human.mp4" data-lightbox-caption="Human demo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag">Human demo</span></div>
+              </figcaption>
+            </figure>
+            <span class="reel-flow-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg>
+            </span>
+            <figure class="clip is-plan" data-real-slot="plan">
+              <div class="clip-media">
+                <video src="assets/video/real/stack_l1_plan.mp4" poster="assets/video/real/stack_l1_plan.jpg" muted loop playsinline autoplay preload="auto"></video>
+                <button type="button" class="v-expand" aria-label="Expand Video plan clip" data-lightbox-video="assets/video/real/stack_l1_plan.mp4" data-lightbox-caption="Generated video plan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag plan">Video plan</span></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="reel-flow" aria-hidden="true">
+          <span class="reel-flow-badge">&rarr;</span>
+        </div>
+
+        <div class="reel-group is-rollouts">
+          <div class="reel-group-head">
+            <span class="reel-group-label"><i class="rg-dot b" aria-hidden="true"></i>Real robot</span>
+          </div>
+          <div class="clips c3 ratio-4x3">
+            <figure class="clip is-ours" data-real-slot="ours">
+              <div class="clip-media">
+                <video src="assets/video/real/stack_l1_ours_1.mp4" poster="assets/video/real/stack_l1_ours_1.jpg" muted loop playsinline autoplay preload="auto"></video>
+                <button type="button" class="v-expand" aria-label="Expand Ours real robot clip" data-lightbox-video="assets/video/real/stack_l1_ours_1.mp4" data-lightbox-caption="Ours · boxes stacked · 2×">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <span class="v-speed">2&times;</span>
+                <span role="img" class="v-status ok" aria-label="Success">&#10003;</span>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag ours">Ours</span></div>
+              </figcaption>
+            </figure>
+            <figure class="clip" data-real-slot="pi05">
+              <div class="clip-media">
+                <video src="assets/video/real/stack_l1_pi05_1.mp4" poster="assets/video/real/stack_l1_pi05_1.jpg" muted loop playsinline autoplay preload="auto"></video>
+                <button type="button" class="v-expand" aria-label="Expand pi 0.5 real robot clip" data-lightbox-video="assets/video/real/stack_l1_pi05_1.mp4" data-lightbox-caption="π₀.₅ · no lift · 2×">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <span class="v-speed">2&times;</span>
+                <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag">&pi;<sub>0.5</sub></span></div>
+              </figcaption>
+            </figure>
+            <figure class="clip" data-real-slot="openwam">
+              <div class="clip-media">
+                <video src="assets/video/real/stack_l1_openwam_1.mp4" poster="assets/video/real/stack_l1_openwam_1.jpg" muted loop playsinline autoplay preload="auto"></video>
+                <button type="button" class="v-expand" aria-label="Expand Vanilla OpenWAM real robot clip" data-lightbox-video="assets/video/real/stack_l1_openwam_1.mp4" data-lightbox-caption="Vanilla OpenWAM · no contact · 2×">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <span class="v-speed">2&times;</span>
+                <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag">Vanilla OpenWAM</span></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</header>
+
+<main>
+
+<!-- ====================================================================== -->
+<!-- METHOD                                                                 -->
+<!-- ====================================================================== -->
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Method</h2>
+    </div>
+
+    <figure class="figure-card">
+      <div class="figure-stage zoomable" data-lightbox-img="assets/img/method.png" data-lightbox-caption="Video planning and robot control">
+        <img src="assets/img/method.png" width="2800" height="1006" alt="Method overview: a VLM agent and a video foundation model produce a verified video plan; a gripper-event clock selects the plan window that is inpainted into the frozen WAM's third-person video stream.">
+        <button type="button" class="zoom-chip" aria-label="Zoom method figure">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <span>Zoom</span>
+        </button>
+      </div>
+    </figure>
+
+    <div class="steps">
+      <div class="step g">
+        <div class="step-top">
+          <h3 class="step-badge">Plan</h3>
+          <span class="step-num">01</span>
+        </div>
+        <p>A video model shows how the robot could perform the task.</p>
+      </div>
+      <div class="step a">
+        <div class="step-top">
+          <h3 class="step-badge">Steer</h3>
+          <span class="step-num">02</span>
+        </div>
+        <p>We insert plan frames into the robot policy&rsquo;s video predictions to guide its actions.</p>
+      </div>
+      <div class="step b">
+        <div class="step-top">
+          <h3 class="step-badge">Sync</h3>
+          <span class="step-num">03</span>
+        </div>
+        <p>Gripper movements keep the plan in sync with the robot.</p>
+      </div>
+    </div>
+
+    <figure class="figure-card comparison">
+      <div class="figure-stage zoomable" data-lightbox-img="assets/img/families.png" data-lightbox-caption="How different robot policies use plans">
+        <img src="assets/img/families.png" width="2100" height="1459" alt="Comparison of planning interfaces: end-to-end models, agentic robotics, video planners, and ours.">
+        <button type="button" class="zoom-chip" aria-label="Zoom comparison figure">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <span>Zoom</span>
+        </button>
+      </div>
+      <figcaption><b>Why video?</b> Video shows what to move and how to move it. The policy chooses the actions.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- RESULTS                                                                -->
+<!-- ====================================================================== -->
+<section class="section band" id="results">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Results</h2>
+    </div>
+
+    <!-- Interactive grouped bar chart with exact ± binomial SE error whiskers -->
+    <div class="chart-card" aria-label="Interactive simulation benchmark chart">
+      <div class="chart-header">
+        <div class="chart-title">Simulation success rate</div>
+        <div class="seg-tabs" role="tablist" aria-label="Select benchmark view">
+          <button type="button" class="seg-tab" role="tab" aria-selected="true" data-chart-view="overview">Overview</button>
+          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-chart-view="ood">LIBERO-OOD</button>
+          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-chart-view="pro">LIBERO-PRO</button>
+        </div>
+      </div>
+      <div class="chart-grid" id="simChartGrid"></div>
+      <div class="chart-legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--c-vanilla)"></span>Vanilla</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--c-minimax)"></span><strong>Ours (MiniMax)</strong></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--c-seedance)"></span><strong>Ours (Seedance)</strong></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--c-other)"></span><span>Other methods (*privileged inputs)</span></span>
+        </div>
+        <span>&plusmn;1 standard error</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- VIDEOS                                                                 -->
+<!-- ====================================================================== -->
+<section class="section" id="videos">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Videos</h2>
+    </div>
+
+    <div class="video-nav-pills" aria-label="Jump to video scenario">
+      <a class="video-pill" href="#vid-models"><span class="pill-idx">01</span><span>Across models</span></a>
+      <a class="video-pill" href="#vid-ood"><span class="pill-idx">02</span><span>LIBERO-OOD</span></a>
+      <a class="video-pill" href="#vid-pro"><span class="pill-idx">03</span><span>LIBERO-PRO</span></a>
+      <a class="video-pill" href="#vid-verify"><span class="pill-idx">04</span><span>Plan verification</span></a>
+    </div>
+
+    <!-- Scenario 1: same task across WAMs and video models -->
+    <article class="showcase-card" id="vid-models" data-video-group data-model-switcher>
+      <div class="showcase-head">
+        <div class="showcase-meta">
+          <span class="suite-pill">Across models</span>
+          <h3 class="showcase-task">Put the milk on the plate</h3>
+        </div>
+        <div class="seg-tabs" role="tablist" aria-label="Select world-action model">
+          <button type="button" class="seg-tab" role="tab" aria-selected="true" data-model-wam="openwam">OpenWAM</button>
+          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-model-wam="internw0">InternW0</button>
+          <button type="button" class="seg-tab" role="tab" aria-selected="false" data-model-wam="leanwam">LeanWAM</button>
+        </div>
+        <div class="showcase-controls">
+          <button type="button" class="ctrl-btn" data-group-restart title="Restart all clips in this row together">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Restart</span>
+          </button>
+          <button type="button" class="ctrl-btn" data-group-toggle aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Pause</span>
+          </button>
+        </div>
+      </div>
+      <div class="model-grid">
+        <div class="reel-group is-minimax">
+          <div class="reel-group-head"><span class="reel-group-label"><i class="rg-dot" aria-hidden="true"></i>MiniMax H3</span></div>
+          <div class="clips demo-flow">
+            <figure class="clip is-plan">
+              <div class="clip-media">
+                <video src="assets/video/models/plan_minimax.mp4" poster="assets/video/models/plan_minimax.jpg" muted loop playsinline autoplay preload="metadata"></video>
+                <button type="button" class="v-expand" aria-label="Expand Video plan · MiniMax H3 clip" data-lightbox-video="assets/video/models/plan_minimax.mp4" data-lightbox-caption="Video plan · MiniMax H3">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag plan">Video plan</span></div>
+              </figcaption>
+            </figure>
+            <span class="reel-flow-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg></span>
+            <figure class="clip is-ours" data-model-slot="minimax">
+              <div class="clip-media">
+                <video src="assets/video/models/openwam_minimax.mp4" poster="assets/video/models/openwam_minimax.jpg" muted loop playsinline autoplay preload="metadata"></video>
+                <button type="button" class="v-expand" aria-label="Expand OpenWAM · MiniMax plan · success clip" data-lightbox-video="assets/video/models/openwam_minimax.mp4" data-lightbox-caption="OpenWAM · MiniMax plan · success · 1×">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <span class="v-speed">1&times;</span>
+                <span role="img" class="v-status ok" aria-label="Success">&#10003;</span>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag ours">OpenWAM</span><span class="clip-count" title="Successes over 8 seeds">4/8</span></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="reel-group is-seedance">
+          <div class="reel-group-head"><span class="reel-group-label"><i class="rg-dot" aria-hidden="true"></i>Seedance 2.5 Flash</span></div>
+          <div class="clips demo-flow">
+            <figure class="clip is-plan">
+              <div class="clip-media">
+                <video src="assets/video/models/plan_seedance.mp4" poster="assets/video/models/plan_seedance.jpg" muted loop playsinline autoplay preload="metadata"></video>
+                <button type="button" class="v-expand" aria-label="Expand Video plan · Seedance 2.5 Flash clip" data-lightbox-video="assets/video/models/plan_seedance.mp4" data-lightbox-caption="Video plan · Seedance 2.5 Flash">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag plan">Video plan</span></div>
+              </figcaption>
+            </figure>
+            <span class="reel-flow-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+              </svg></span>
+            <figure class="clip is-ours" data-model-slot="seedance">
+              <div class="clip-media">
+                <video src="assets/video/models/openwam_seedance.mp4" poster="assets/video/models/openwam_seedance.jpg" muted loop playsinline autoplay preload="metadata"></video>
+                <button type="button" class="v-expand" aria-label="Expand OpenWAM · Seedance plan · success clip" data-lightbox-video="assets/video/models/openwam_seedance.mp4" data-lightbox-caption="OpenWAM · Seedance plan · success · 1×">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <span class="v-speed">1&times;</span>
+                <span role="img" class="v-status ok" aria-label="Success">&#10003;</span>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag ours">OpenWAM</span><span class="clip-count" title="Successes over 8 seeds">5/8</span></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="reel-group is-vanilla">
+          <div class="reel-group-head"><span class="reel-group-label"><i class="rg-dot" aria-hidden="true"></i>No plan</span></div>
+          <div class="clips">
+            <figure class="clip" data-model-slot="vanilla">
+              <div class="clip-media">
+                <video src="assets/video/models/openwam_vanilla.mp4" poster="assets/video/models/openwam_vanilla.jpg" muted loop playsinline autoplay preload="metadata"></video>
+                <button type="button" class="v-expand" aria-label="Expand Vanilla OpenWAM · no plan · failure clip" data-lightbox-video="assets/video/models/openwam_vanilla.mp4" data-lightbox-caption="Vanilla OpenWAM · no plan · failure · 4×">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+                <span class="v-speed">4&times;</span>
+                <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+                <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+                <div class="v-progress" aria-hidden="true"><i></i></div>
+              </div>
+              <figcaption>
+                <div class="clip-head"><span class="tag">Vanilla OpenWAM</span><span class="clip-count" title="Successes over 8 seeds">0/8</span></div>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <p class="model-note">The three robot clips for each model share the same start and seed. Counts show successes over 8 seeds.</p>
+    </article>
+
+    <!-- Scenario 2: LIBERO-OOD Object -->
+    <article class="showcase-card" id="vid-ood" data-video-group>
+      <div class="showcase-head">
+        <div class="showcase-meta">
+          <span class="suite-pill">LIBERO-OOD</span>
+          <h3 class="showcase-task">Put the chocolate pudding in the basket</h3>
+        </div>
+        <div class="showcase-controls">
+          <button type="button" class="ctrl-btn" data-group-restart title="Restart all clips in this row together">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Restart</span>
+          </button>
+          <button type="button" class="ctrl-btn" data-group-toggle aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Pause</span>
+          </button>
+        </div>
+      </div>
+      <div class="clips c4">
+        <figure class="clip is-plan">
+          <div class="clip-media">
+            <video src="assets/video/sim_obj_plan.mp4" poster="assets/video/sim_obj_plan.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand Video plan clip" data-lightbox-video="assets/video/sim_obj_plan.mp4" data-lightbox-caption="Video plan · LIBERO-OOD">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag plan">Video plan</span></div>
+          </figcaption>
+        </figure>
+        <figure class="clip is-ours">
+          <div class="clip-media">
+            <video src="assets/video/sim_obj_ours.mp4" poster="assets/video/sim_obj_ours.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand Ours clip" data-lightbox-video="assets/video/sim_obj_ours.mp4" data-lightbox-caption="Ours · success · 1×">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span class="v-speed">1&times;</span>
+            <span role="img" class="v-status ok" aria-label="Success">&#10003;</span>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag ours">Ours</span></div>
+          </figcaption>
+        </figure>
+        <figure class="clip">
+          <div class="clip-media">
+            <video src="assets/video/sim_obj_openwam_4x.mp4" poster="assets/video/sim_obj_openwam_4x.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand Vanilla OpenWAM clip" data-lightbox-video="assets/video/sim_obj_openwam_4x.mp4" data-lightbox-caption="Vanilla OpenWAM · wrong object · 4×">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span class="v-speed">4&times;</span>
+            <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag">Vanilla OpenWAM</span></div>
+          </figcaption>
+        </figure>
+        <figure class="clip">
+          <div class="clip-media">
+            <video src="assets/video/sim_obj_pi05_4x.mp4" poster="assets/video/sim_obj_pi05_4x.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand pi 0.5 clip" data-lightbox-video="assets/video/sim_obj_pi05_4x.mp4" data-lightbox-caption="π₀.₅ · wrong object · 4×">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span class="v-speed">4&times;</span>
+            <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag">&pi;<sub>0.5</sub></span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <!-- Scenario 3: LIBERO-PRO Swapped Layout -->
+    <article class="showcase-card" id="vid-pro" data-video-group>
+      <div class="showcase-head">
+        <div class="showcase-meta">
+          <span class="suite-pill">LIBERO-PRO</span>
+          <h3 class="showcase-task">Turn on the stove and place the moka pot on it</h3>
+        </div>
+        <div class="showcase-controls">
+          <button type="button" class="ctrl-btn" data-group-restart title="Restart all clips in this row together">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Restart</span>
+          </button>
+          <button type="button" class="ctrl-btn" data-group-toggle aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Pause</span>
+          </button>
+        </div>
+      </div>
+      <div class="clips c4">
+        <figure class="clip is-plan">
+          <div class="clip-media">
+            <video src="assets/video/sim_pro_plan.mp4" poster="assets/video/sim_pro_plan.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand Video plan clip" data-lightbox-video="assets/video/sim_pro_plan.mp4" data-lightbox-caption="Video plan · LIBERO-PRO">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag plan">Video plan</span></div>
+          </figcaption>
+        </figure>
+        <figure class="clip is-ours">
+          <div class="clip-media">
+            <video src="assets/video/sim_pro_ours.mp4" poster="assets/video/sim_pro_ours.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand Ours clip" data-lightbox-video="assets/video/sim_pro_ours.mp4" data-lightbox-caption="Ours · success · 1×">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span class="v-speed">1&times;</span>
+            <span role="img" class="v-status ok" aria-label="Success">&#10003;</span>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag ours">Ours</span></div>
+          </figcaption>
+        </figure>
+        <figure class="clip">
+          <div class="clip-media">
+            <video src="assets/video/sim_pro_openwam_4x.mp4" poster="assets/video/sim_pro_openwam_4x.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand Vanilla OpenWAM clip" data-lightbox-video="assets/video/sim_pro_openwam_4x.mp4" data-lightbox-caption="Vanilla OpenWAM · pot left in place · 4×">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span class="v-speed">4&times;</span>
+            <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag">Vanilla OpenWAM</span></div>
+          </figcaption>
+        </figure>
+        <figure class="clip">
+          <div class="clip-media">
+            <video src="assets/video/sim_pro_pi05_4x.mp4" poster="assets/video/sim_pro_pi05_4x.jpg" muted loop playsinline autoplay preload="metadata"></video>
+            <button type="button" class="v-expand" aria-label="Expand pi 0.5 clip" data-lightbox-video="assets/video/sim_pro_pi05_4x.mp4" data-lightbox-caption="π₀.₅ · pot left in place · 4×">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+            <span class="v-speed">4&times;</span>
+            <span role="img" class="v-status bad" aria-label="Fail">&#10007;</span>
+            <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+            <div class="v-progress" aria-hidden="true"><i></i></div>
+          </div>
+          <figcaption>
+            <div class="clip-head"><span class="tag">&pi;<sub>0.5</sub></span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <!-- Scenario 4: Verification and regeneration -->
+    <article class="showcase-card" id="vid-verify" data-video-group>
+      <div class="showcase-head">
+        <div class="showcase-meta">
+          <span class="suite-pill verify">Plan verification</span>
+          <h3 class="showcase-task">Put the BBQ sauce on the plate</h3>
+        </div>
+        <div class="showcase-controls">
+          <button type="button" class="ctrl-btn" data-group-restart title="Restart both clips together">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span>Restart</span>
+          </button>
+          <button type="button" class="ctrl-btn" data-group-toggle aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span>Pause</span>
+          </button>
+        </div>
+      </div>
+      <div class="two align-start">
+        <div class="clips c2">
+          <figure class="clip is-bad">
+            <div class="clip-media">
+              <video src="assets/video/retry_rejected.mp4" poster="assets/video/retry_rejected.jpg" muted loop playsinline autoplay preload="metadata"></video>
+              <button type="button" class="v-expand" aria-label="Expand first attempt clip" data-lightbox-video="assets/video/retry_rejected.mp4" data-lightbox-caption="First attempt · rejected">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+              <span role="img" class="v-status bad" aria-label="Rejected">&#10007;</span>
+              <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+              <div class="v-progress" aria-hidden="true"><i></i></div>
+            </div>
+            <figcaption>
+              <div class="clip-head"><span class="tag">First attempt</span></div>
+            </figcaption>
+          </figure>
+          <figure class="clip is-ok">
+            <div class="clip-media">
+              <video src="assets/video/retry_accepted.mp4" poster="assets/video/retry_accepted.jpg" muted loop playsinline autoplay preload="metadata"></video>
+              <button type="button" class="v-expand" aria-label="Expand regenerated clip" data-lightbox-video="assets/video/retry_accepted.mp4" data-lightbox-caption="Revised plan · accepted">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              </button>
+              <span role="img" class="v-status ok" aria-label="Accepted">&#10003;</span>
+              <div class="v-paused-badge" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span></div>
+              <div class="v-progress" aria-hidden="true"><i></i></div>
+            </div>
+            <figcaption>
+              <div class="clip-head"><span class="tag ok-tag">Revised plan</span></div>
+            </figcaption>
+          </figure>
+        </div>
+        <div>
+          <div class="verdict-box">
+            <div class="verdict-label">Why retry?</div>
+            <p>The bottle lands on the plate even though the gripper never picks it up.</p>
+          </div>
+          <div class="verify-stats" aria-label="Stage clip verification rates">
+            <div>
+              <div class="verify-row-head">
+                <strong>LIBERO-OOD</strong>
+              </div>
+              <div class="stacked-bar" role="img" title="29 passed on the first try, 2 on retry, 32 total" aria-label="LIBERO-OOD: 29 of 32 pass first attempt, 2 of 32 rescued by regeneration">
+                <div class="seg-pass" style="width:90.625%"></div>
+                <div class="seg-rescue" style="width:6.25%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="verify-row-head">
+                <strong>LIBERO-PRO</strong>
+              </div>
+              <div class="stacked-bar" role="img" title="38 passed on the first try, 13 on retry, 57 total" aria-label="LIBERO-PRO: 38 of 57 pass first attempt, 13 of 57 rescued by regeneration">
+                <div class="seg-pass" style="width:66.667%"></div>
+                <div class="seg-rescue" style="width:22.807%"></div>
+              </div>
+            </div>
+            <div class="verify-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--green)"></span>Passed on first try</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#d98236"></span>Passed on retry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span>Georgia Institute of Technology</span>
+    <a class="back-top" href="#top">Back to top &uarr;</a>
+  </div>
+</footer>
+
+<!-- Accessible Lightbox Modal for Figures & Videos -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Media preview">
+  <div class="lightbox-panel" id="lightboxPanel">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="lightbox-media" id="lightboxMedia"></div>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+</div>
+
+<script src="assets/bench-data.js" defer></script>
+<script src="assets/main.js" defer></script>
+<script src="assets/real-data.js" defer></script>
+<script src="assets/real.js" defer></script>
+<script src="assets/models.js" defer></script>
+</body>
+</html>
