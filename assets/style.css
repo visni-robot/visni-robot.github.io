@@ -274,9 +274,37 @@ h1 .sub {
 }
 
 .affil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   color: var(--muted);
   font-size: 0.94rem;
-  margin: 0 0 22px;
+  margin: 16px 0 22px;
+}
+
+.lab-link img {
+  display: block;
+  width: 148px;
+  height: auto;
+}
+
+.affil p {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 1px solid var(--rule-strong);
+  text-align: left;
+}
+
+.affil small {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.affil sup {
+  color: var(--blue);
+  line-height: 0;
+  margin-right: 2px;
 }
 
 .buttons {
@@ -2205,6 +2233,12 @@ td.l, th.l {
   .seg-tab { padding-inline: 7px; }
   .tldr { margin-top: 20px; }
   .zoom-chip { opacity: 1; }
+}
+
+@media (max-width: 460px) {
+  .affil { flex-direction: column; gap: 8px; }
+  .lab-link img { width: 136px; }
+  .affil p { padding-left: 0; border: 0; text-align: center; }
 }
 
 @media (max-width: 400px) {
